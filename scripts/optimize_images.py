@@ -1,4 +1,4 @@
-from pathlib import Path\n\n# Generated assets are rebuilt automatically by the optimize-images workflow.
+from pathlib import Path\n\n# Generated assets are rebuilt automatically by the optimize-images workflow.\n# Keep this script deterministic so the generated files can be reproduced.
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
