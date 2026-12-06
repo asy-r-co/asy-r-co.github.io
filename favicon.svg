@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="14" fill="#173b63"/>
-<path d="M10 29 32 11l22 18v24H10z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M22 53V34h20v19" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="m32 18 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L23 25l6-1z" fill="#d9b66f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="main" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4ff00"/><stop offset=".28" stop-color="#00ed39"/><stop offset=".62" stop-color="#00dfff"/><stop offset="1" stop-color="#176dff"/></linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#00caff"/><stop offset=".48" stop-color="#5200ff"/><stop offset="1" stop-color="#ff00a8"/></linearGradient>
+</defs>
+<path d="M18 100 43 112 V203 H18Z M238 100 213 112 V203 H238Z" fill="url(#side)" stroke="#020914" stroke-width="3" stroke-linejoin="round"/>
+<path d="M43 69 91 49 128 63 165 49 213 69 V210 H43Z" fill="url(#main)" stroke="#020914" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M72 131 128 76 184 131 V211 H72Z" fill="#020914"/>
+<path d="M128 11 V77 M111 22 128 15 145 22 M119 33 128 28 137 33" fill="none" stroke="#020914" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#020914" stroke-width="3"><path d="M87 151 H108 V172 H87Z" fill="#00bfff"/><path d="M119 151 H140 V172 H119Z" fill="#ffb51b"/><path d="M87 181 H108 V202 H87Z" fill="#80d900"/><path d="M119 181 H140 V202 H119Z" fill="#f13c46"/></g>
+<path d="M9 211 H247" stroke="#ff1638" stroke-width="2.5"/><path d="M8 216 H248" stroke="#020914" stroke-width="5" stroke-linecap="square"/>
 </svg>
