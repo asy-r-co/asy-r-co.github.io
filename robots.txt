@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://asy-r-co.github.io/sitemap.xml
