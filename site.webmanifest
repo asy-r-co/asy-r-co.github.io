@@ -1,0 +1,16 @@
+{
+  "name": "А.С.Ю. Ріелторська Компанія",
+  "short_name": "А.С.Ю.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
