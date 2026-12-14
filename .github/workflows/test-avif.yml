@@ -1,0 +1,34 @@
+name: Test AVIF image compression
+
+on:
+  push:
+    branches:
+      - image-optimization
+    paths:
+      - "scripts/test_avif.py"
+      - "assets/hero-architecture.png"
+      - "assets/hero-architecture-640.webp"
+      - "assets/hero-architecture-960.webp"
+      - "assets/hero-architecture.webp"
+      - ".github/workflows/test-avif.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-avif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimization branch
+        uses: actions/checkout@v4
+        with:
+          ref: image-optimization
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image codecs
+        run: python -m pip install --upgrade Pillow pillow-avif-plugin
+      - name: Compare AVIF with existing WebP
+        run: python scripts/test_avif.py
