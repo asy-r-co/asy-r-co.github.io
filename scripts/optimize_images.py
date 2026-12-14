@@ -9,15 +9,20 @@ ASSETS = ROOT / "assets"
 source = ASSETS / "hero-architecture.png"
 hero = Image.open(source).convert("RGB")
 
-# Keep the original PNG and generate responsive WebP candidates.
-# The largest candidate retains the existing filename for backwards compatibility.
-for width in (640, 1280, 1920):
+# Generate truthful responsive candidates based on the source image's real width.
+# Keep the largest candidate's existing filename for backwards compatibility.
+for width in (640, 960, hero.width):
     variant = hero.copy()
     if variant.width > width:
         height = round(variant.height * width / variant.width)
         variant = variant.resize((width, height), Image.Resampling.LANCZOS)
-    filename = "hero-architecture.webp" if width == 1920 else f"hero-architecture-{width}.webp"
+    filename = "hero-architecture.webp" if width == hero.width else f"hero-architecture-{width}.webp"
     variant.save(ASSETS / filename, "WEBP", quality=80, method=6)
+
+# Remove the obsolete 1280px candidate; the source image is only 1254px wide.
+obsolete = ASSETS / "hero-architecture-1280.webp"
+if obsolete.exists():
+    obsolete.unlink()
 
 # Exact 1200x630 Open Graph sharing card.
 cover = ImageOps.fit(hero, (1200, 630), method=Image.Resampling.LANCZOS, centering=(0.58, 0.5)).convert("RGBA")
@@ -38,4 +43,4 @@ draw.text((116, 205), "А.С.Ю.", font=font_bold, fill=(255, 255, 255, 255))
 draw.text((120, 300), "Ріелторська Компанія", font=font_regular, fill=(244, 249, 253, 255))
 draw.text((120, 365), "НЕРУХОМІСТЬ У ВІННИЦІ  ·  25+ РОКІВ ДОСВІДУ", font=font_small, fill=(215, 233, 246, 255))
 cover.convert("RGB").save(ASSETS / "social-preview.jpg", "JPEG", quality=88, optimize=True, progressive=True)
-print("Generated responsive hero WebP variants (640px, 1280px, 1920px) and social-preview.jpg")
+print(f"Generated responsive hero WebP variants (640px, 960px, {hero.width}px) and social-preview.jpg")
