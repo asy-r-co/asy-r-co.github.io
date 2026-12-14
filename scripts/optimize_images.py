@@ -10,6 +10,12 @@ ASSETS = ROOT / "assets"
 source = ASSETS / "hero-architecture.png"
 hero = Image.open(source).convert("RGB")
 
+# Rebuild the 128x128 PNG favicon from the verified 48x48 source.
+# The existing 128px file has a damaged PLTE chunk (invalid PNG CRC).
+favicon_source = ROOT / "favicon-48x48.png"
+favicon = Image.open(favicon_source).convert("RGBA")
+favicon.resize((128, 128), Image.Resampling.LANCZOS).save(ROOT / "favicon.png", "PNG", optimize=True)
+
 # Generate truthful responsive candidates based on the source image's real width.
 # Keep the largest candidate's existing filename for backwards compatibility.
 for width in (640, 960, hero.width):
