@@ -28,6 +28,59 @@ try {
           throw new Error(`Page returned HTTP ${response?.status() ?? "no response"}`);
         }
 
+        // Verify language-specific sharing metadata and all declared PNG favicon sizes.
+        const metadata = await page.evaluate(async () => {
+          const meta = (selector) => document.querySelector(selector)?.content ?? "";
+          const iconLinks = [...document.querySelectorAll('link[rel="icon"][type="image/png"]')];
+          const icons = await Promise.all(iconLinks.map(async (link) => {
+            const response = await fetch(link.href);
+            if (!response.ok) throw new Error(`Favicon request failed: ${link.href} (${response.status})`);
+            const image = new Image();
+            image.src = link.href;
+            await image.decode();
+            return { href: new URL(link.href).pathname, width: image.naturalWidth, height: image.naturalHeight };
+          }));
+          const manifestUrl = document.querySelector('link[rel="manifest"]')?.href;
+          const manifestResponse = manifestUrl ? await fetch(manifestUrl) : null;
+          if (!manifestResponse?.ok) throw new Error("Web app manifest is missing or unavailable");
+          const manifest = await manifestResponse.json();
+          const socialUrl = meta('meta[property="og:image"]');
+          const socialResponse = await fetch(socialUrl);
+          if (!socialResponse.ok) throw new Error(`Social preview request failed: ${socialResponse.status}`);
+          const social = new Image();
+          social.src = socialUrl;
+          await social.decode();
+          return {
+            ogImage: socialUrl,
+            ogAlt: meta('meta[property="og:image:alt"]'),
+            twitterImage: meta('meta[name="twitter:image"]'),
+            twitterCard: meta('meta[name="twitter:card"]'),
+            icons,
+            manifestIcons: manifest.icons ?? [],
+            socialWidth: social.naturalWidth,
+            socialHeight: social.naturalHeight,
+          };
+        });
+        const expectedPreview = pageInfo.language === "en" ? "social-preview-en.jpg" : "social-preview.jpg";
+        if (!metadata.ogImage.endsWith(expectedPreview) || metadata.twitterImage !== metadata.ogImage) {
+          throw new Error(`Language-specific social preview metadata is incorrect: ${JSON.stringify(metadata)}`);
+        }
+        if (metadata.twitterCard !== "summary_large_image" || !metadata.ogAlt) {
+          throw new Error("Open Graph/Twitter card metadata is incomplete");
+        }
+        if (metadata.socialWidth !== 1200 || metadata.socialHeight !== 630) {
+          throw new Error(`Social preview must be 1200x630, got ${metadata.socialWidth}x${metadata.socialHeight}`);
+        }
+        const expectedIconSizes = [16, 32, 48, 128];
+        for (const size of expectedIconSizes) {
+          if (!metadata.icons.some(icon => icon.width === size && icon.height === size)) {
+            throw new Error(`Missing or invalid ${size}x${size} favicon`);
+          }
+        }
+        if (metadata.manifestIcons.length < 4) throw new Error("Manifest does not declare all favicon sizes");
+        console.log(`PASS ${pageInfo.language} social preview: ${expectedPreview} (1200x630)`);
+        console.log(`PASS ${pageInfo.language} favicons: ${metadata.icons.map(icon => `${icon.width}x${icon.height}`).join(", ")}`);
+
         const picture = page.locator(".hero-image");
         const avifSource = await picture.locator("source[type=\"image/avif\"]").getAttribute("srcset");
         const webpFallback = await picture.locator("img").getAttribute("srcset");
