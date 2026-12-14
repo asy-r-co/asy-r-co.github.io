@@ -10,6 +10,7 @@ on:
       - "style.css"
       - "scripts/test_responsive_images.mjs"
       - "assets/hero-architecture*.webp"
+      - "assets/hero-architecture*.avif"
       - ".github/workflows/test-responsive-images.yml"
   workflow_dispatch:
 
