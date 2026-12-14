@@ -5,6 +5,7 @@ const pages = [
   { route: "/", language: "uk" },
   { route: "/en/", language: "en" },
 ];
+// Verify the actual browser candidate and its density-corrected intrinsic size.
 const widths = [
   { width: 390, expected: "hero-architecture-640.webp", expectedNaturalWidth: 390, label: "mobile" },
   { width: 900, expected: "hero-architecture-960.webp", expectedNaturalWidth: 900, label: "tablet" },
