@@ -19,7 +19,7 @@ for width in (640, 960, hero.width):
     filename = "hero-architecture.webp" if width == hero.width else f"hero-architecture-{width}.webp"
     variant.save(ASSETS / filename, "WEBP", quality=80, method=6)
 
-# Remove the obsolete 1280px candidate; the source image is only 1254px wide.
+# Remove the obsolete 1280px candidate; the source image is 1672px wide.
 obsolete = ASSETS / "hero-architecture-1280.webp"
 if obsolete.exists():
     obsolete.unlink()
