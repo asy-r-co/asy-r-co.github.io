@@ -6,9 +6,9 @@ const pages = [
   { route: "/en/", language: "en" },
 ];
 const widths = [
-  { width: 390, expected: "hero-architecture-640.webp", label: "mobile" },
-  { width: 900, expected: "hero-architecture-1280.webp", label: "tablet" },
-  { width: 1440, expected: "hero-architecture.webp", label: "desktop" },
+  { width: 390, expected: "hero-architecture-640.webp", expectedNaturalWidth: 640, label: "mobile" },
+  { width: 900, expected: "hero-architecture-960.webp", expectedNaturalWidth: 960, label: "tablet" },
+  { width: 1440, expected: "hero-architecture.webp", expectedNaturalWidth: 1254, label: "desktop" },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -41,8 +41,8 @@ try {
         if (selected !== viewport.expected) {
           throw new Error(`Expected ${viewport.expected}, browser selected ${selected}`);
         }
-        if (!result.naturalWidth || result.renderedWidth < viewport.width - 2) {
-          throw new Error(`Image dimensions invalid: ${JSON.stringify(result)}`);
+        if (result.naturalWidth !== viewport.expectedNaturalWidth || result.renderedWidth < viewport.width - 2) {
+          throw new Error(`Image dimensions do not match the srcset descriptor: ${JSON.stringify(result)}`);
         }
         console.log(`PASS ${pageInfo.language} ${viewport.label} (${viewport.width}px): ${selected}, natural ${result.naturalWidth}x${result.naturalHeight}`);
       } catch (error) {
