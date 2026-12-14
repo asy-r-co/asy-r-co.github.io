@@ -6,9 +6,9 @@ const pages = [
   { route: "/en/", language: "en" },
 ];
 const widths = [
-  { width: 390, expected: "hero-architecture-640.webp", expectedNaturalWidth: 640, label: "mobile" },
-  { width: 900, expected: "hero-architecture-960.webp", expectedNaturalWidth: 960, label: "tablet" },
-  { width: 1440, expected: "hero-architecture.webp", expectedNaturalWidth: 1254, label: "desktop" },
+  { width: 390, expected: "hero-architecture-640.webp", expectedNaturalWidth: 390, label: "mobile" },
+  { width: 900, expected: "hero-architecture-960.webp", expectedNaturalWidth: 900, label: "tablet" },
+  { width: 1440, expected: "hero-architecture.webp", expectedNaturalWidth: 1440, label: "desktop" },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -41,6 +41,7 @@ try {
         if (selected !== viewport.expected) {
           throw new Error(`Expected ${viewport.expected}, browser selected ${selected}`);
         }
+        // naturalWidth is density-corrected; with sizes="100vw" it should match the viewport width.
         if (result.naturalWidth !== viewport.expectedNaturalWidth || result.renderedWidth < viewport.width - 2) {
           throw new Error(`Image dimensions do not match the srcset descriptor: ${JSON.stringify(result)}`);
         }
