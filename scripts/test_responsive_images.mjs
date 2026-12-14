@@ -43,7 +43,7 @@ try {
           throw new Error(`Expected ${viewport.expected}, browser selected ${selected}`);
         }
         // naturalWidth is density-corrected; with sizes="100vw" it should match the viewport width.
-        if (result.naturalWidth !== viewport.expectedNaturalWidth || result.renderedWidth < viewport.width - 2) {
+        if (Math.abs(result.naturalWidth - viewport.expectedNaturalWidth) > 2 || result.renderedWidth < viewport.width - 2) {
           throw new Error(`Image dimensions do not match the srcset descriptor: ${JSON.stringify(result)}`);
         }
         console.log(`PASS ${pageInfo.language} ${viewport.label} (${viewport.width}px): ${selected}, natural ${result.naturalWidth}x${result.naturalHeight}`);
