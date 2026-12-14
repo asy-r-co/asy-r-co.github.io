@@ -1,0 +1,72 @@
+name: Lighthouse site audit
+
+on:
+  push:
+    branches:
+      - image-optimization
+    paths:
+      - "index.html"
+      - "en/index.html"
+      - "style.css"
+      - "script.js"
+      - "assets/**"
+      - "scripts/summarize_lighthouse.mjs"
+      - ".github/workflows/lighthouse-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-audit
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimization branch
+        uses: actions/checkout@v4
+        with:
+          ref: image-optimization
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Lighthouse and Chromium
+        run: |
+          npm install --no-save lighthouse playwright
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/site-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/site-server.log
+          exit 1
+      - name: Run mobile and desktop Lighthouse audits
+        run: |
+          CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          mkdir -p lighthouse-reports
+          for route in "/" "/en/"; do
+            if [ "$route" = "/" ]; then
+              name="uk"
+            else
+              name="en"
+            fi
+            npx lighthouse "http://127.0.0.1:4173$route" --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-reports/$name-mobile.json" --quiet
+            npx lighthouse "http://127.0.0.1:4173$route" --preset=desktop --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --output=json --output-path="lighthouse-reports/$name-desktop.json" --quiet
+          done
+      - name: Summarize Lighthouse scores
+        run: node scripts/summarize_lighthouse.mjs lighthouse-reports
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports/*.json
+          if-no-files-found: error
+          retention-days: 14
