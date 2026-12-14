@@ -3,6 +3,7 @@ from pathlib import Path
 # Generated assets are rebuilt automatically by the optimize-images workflow.
 # Keep this script deterministic so the generated files can be reproduced.
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import pillow_avif  # Registers AVIF support with Pillow.
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -18,6 +19,8 @@ for width in (640, 960, hero.width):
         variant = variant.resize((width, height), Image.Resampling.LANCZOS)
     filename = "hero-architecture.webp" if width == hero.width else f"hero-architecture-{width}.webp"
     variant.save(ASSETS / filename, "WEBP", quality=80, method=6)
+    avif_filename = "hero-architecture.avif" if width == hero.width else f"hero-architecture-{width}.avif"
+    variant.save(ASSETS / avif_filename, "AVIF", quality=55, speed=6)
 
 # Remove the obsolete 1280px candidate; the source image is 1672px wide.
 obsolete = ASSETS / "hero-architecture-1280.webp"
@@ -43,4 +46,4 @@ draw.text((116, 205), "А.С.Ю.", font=font_bold, fill=(255, 255, 255, 255))
 draw.text((120, 300), "Ріелторська Компанія", font=font_regular, fill=(244, 249, 253, 255))
 draw.text((120, 365), "НЕРУХОМІСТЬ У ВІННИЦІ  ·  25+ РОКІВ ДОСВІДУ", font=font_small, fill=(215, 233, 246, 255))
 cover.convert("RGB").save(ASSETS / "social-preview.jpg", "JPEG", quality=88, optimize=True, progressive=True)
-print(f"Generated responsive hero WebP variants (640px, 960px, {hero.width}px) and social-preview.jpg")
+print(f"Generated responsive hero WebP + AVIF variants (640px, 960px, {hero.width}px) and social-preview.jpg")
