@@ -45,10 +45,13 @@ try {
           if (!manifestResponse?.ok) throw new Error("Web app manifest is missing or unavailable");
           const manifest = await manifestResponse.json();
           const socialUrl = meta('meta[property="og:image"]');
-          const socialResponse = await fetch(socialUrl);
-          if (!socialResponse.ok) throw new Error(`Social preview request failed: ${socialResponse.status}`);
+          // Resolve absolute production metadata paths against the local test server,
+          // so tests validate the current branch assets without publishing them.
+          const localSocialPath = new URL(socialUrl).pathname;
+          const socialResponse = await fetch(localSocialPath);
+          if (!socialResponse.ok) throw new Error(`Local social preview request failed: ${localSocialPath} (${socialResponse.status})`);
           const social = new Image();
-          social.src = socialUrl;
+          social.src = localSocialPath;
           await social.decode();
           return {
             ogImage: socialUrl,
