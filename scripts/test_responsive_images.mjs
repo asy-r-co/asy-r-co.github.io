@@ -50,6 +50,20 @@ try {
         if (Math.abs(result.naturalWidth - viewport.expectedNaturalWidth) > 2 || result.renderedWidth < viewport.width - 2) {
           throw new Error(`Image dimensions do not match the srcset descriptor: ${JSON.stringify(result)}`);
         }
+        // Exercise the img element's WebP srcset independently, as an AVIF-unsupported browser would.
+        const fallback = await page.evaluate(async () => {
+          const original = document.querySelector(".hero-image img");
+          const fallbackImage = new Image();
+          fallbackImage.sizes = original.sizes;
+          fallbackImage.srcset = original.srcset;
+          fallbackImage.src = original.src;
+          await fallbackImage.decode();
+          return { currentSrc: fallbackImage.currentSrc, width: fallbackImage.naturalWidth, height: fallbackImage.naturalHeight };
+        });
+        if (!new URL(fallback.currentSrc).pathname.endsWith(".webp") || fallback.width === 0 || fallback.height === 0) {
+          throw new Error(`WebP fallback failed to decode: ${JSON.stringify(fallback)}`);
+        }
+        console.log(`PASS ${pageInfo.language} ${viewport.label} WebP fallback: ${new URL(fallback.currentSrc).pathname.split("/").pop()}`);
         console.log(`PASS ${pageInfo.language} ${viewport.label} (${viewport.width}px): ${selected}, natural ${result.naturalWidth}x${result.naturalHeight}`);
       } catch (error) {
         failures++;
