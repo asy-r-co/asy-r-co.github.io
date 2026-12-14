@@ -33,8 +33,8 @@ with TemporaryDirectory(prefix="avif-test-") as temp:
                     raise RuntimeError(f"Unexpected dimensions in {output}: {decoded.size}")
                 decoded_rgb = decoded.convert("RGB")
             diff = ImageChops.difference(reference, decoded_rgb)
-            rmse = sum(v * v for v in ImageStat.Stat(diff).mean) / 3
-            rmse = rmse ** 0.5
+            channel_rms = ImageStat.Stat(diff).rms
+            rmse = (sum(v * v for v in channel_rms) / 3) ** 0.5
             avif_bytes = output.stat().st_size
             saving = (1 - avif_bytes / webp_bytes) * 100
             print(f"{width},{quality},{avif_bytes},{webp_bytes},{saving:.1f}%,{rmse:.3f}")
