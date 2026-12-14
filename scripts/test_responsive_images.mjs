@@ -7,9 +7,9 @@ const pages = [
 ];
 // Verify the actual browser candidate and its density-corrected intrinsic size.
 const widths = [
-  { width: 390, expected: "hero-architecture-640.webp", expectedNaturalWidth: 390, label: "mobile" },
-  { width: 900, expected: "hero-architecture-960.webp", expectedNaturalWidth: 900, label: "tablet" },
-  { width: 1440, expected: "hero-architecture.webp", expectedNaturalWidth: 1440, label: "desktop" },
+  { width: 390, expected: "hero-architecture-640.avif", expectedNaturalWidth: 390, label: "mobile" },
+  { width: 900, expected: "hero-architecture-960.avif", expectedNaturalWidth: 900, label: "tablet" },
+  { width: 1440, expected: "hero-architecture.avif", expectedNaturalWidth: 1440, label: "desktop" },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -28,6 +28,10 @@ try {
           throw new Error(`Page returned HTTP ${response?.status() ?? "no response"}`);
         }
 
+        const picture = page.locator(".hero-image");
+        const avifSource = await picture.locator("source[type=\"image/avif\"]").getAttribute("srcset");
+        const webpFallback = await picture.locator("img").getAttribute("srcset");
+        if (!avifSource || !webpFallback || !webpFallback.includes(".webp")) throw new Error("AVIF source or WebP fallback is missing");
         const image = page.locator(".hero-image img");
         await image.waitFor({ state: "visible" });
         await image.evaluate((img) => img.decode());
