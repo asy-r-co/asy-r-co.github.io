@@ -1,0 +1,61 @@
+name: Test responsive images
+
+on:
+  push:
+    branches:
+      - image-optimization
+    paths:
+      - "index.html"
+      - "en/index.html"
+      - "style.css"
+      - "scripts/test_responsive_images.mjs"
+      - "favicon-*.png"
+      - "favicon.png"
+      - "favicon.ico"
+      - "site.webmanifest"
+      - "assets/social-preview*.jpg"
+      - "assets/hero-architecture*.webp"
+      - "assets/hero-architecture*.avif"
+      - ".github/workflows/test-responsive-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: responsive-image-tests
+  cancel-in-progress: false
+
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimization branch
+        uses: actions/checkout@v4
+        with:
+          ref: image-optimization
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python -m http.server 4173 --directory . > /tmp/site-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/site-server.log
+          exit 1
+      - name: Verify browser image selection on mobile, tablet and desktop
+        run: node scripts/test_responsive_images.mjs
