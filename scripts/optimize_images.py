@@ -7,7 +7,7 @@ import pillow_avif  # Registers AVIF support with Pillow.
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
-source = ASSETS / "hero-architecture.png"
+source = ROOT / ".github" / "source-assets" / "hero-architecture.png"
 hero = Image.open(source).convert("RGB")
 
 # Rebuild the 128x128 PNG favicon from the verified 48x48 source.

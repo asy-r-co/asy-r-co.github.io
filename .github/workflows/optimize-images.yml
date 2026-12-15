@@ -7,6 +7,7 @@ on:
       - image-optimization
     paths:
       - "scripts/optimize_images.py"
+      - ".github/source-assets/hero-architecture.png"
       - "index.html"
       - "en/index.html"
       - "style.css"
@@ -39,10 +40,10 @@ jobs:
         run: python scripts/optimize_images.py
       - name: Commit generated assets to the dedicated branch
         run: |
-          if [[ -n "$(git status --porcelain assets/hero-architecture.webp assets/hero-architecture-640.webp assets/hero-architecture-960.webp assets/hero-architecture*.avif assets/social-preview.jpg assets/social-preview-en.jpg favicon.png)" ]]; then
+          if [[ -n "$(git status --porcelain .github/source-assets/hero-architecture.png assets/hero-architecture.webp assets/hero-architecture-640.webp assets/hero-architecture-960.webp assets/hero-architecture*.avif assets/social-preview.jpg assets/social-preview-en.jpg favicon.png)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A -- assets/hero-architecture.webp assets/hero-architecture-640.webp assets/hero-architecture-960.webp assets/hero-architecture*.avif assets/social-preview.jpg assets/social-preview-en.jpg favicon.png
+            git add -A -- .github/source-assets/hero-architecture.png assets/hero-architecture.webp assets/hero-architecture-640.webp assets/hero-architecture-960.webp assets/hero-architecture*.avif assets/social-preview.jpg assets/social-preview-en.jpg favicon.png
             git commit -m "Optimize website image assets"
             git push origin HEAD:image-optimization
           else
