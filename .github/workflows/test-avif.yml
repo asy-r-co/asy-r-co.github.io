@@ -6,7 +6,7 @@ on:
       - image-optimization
     paths:
       - "scripts/test_avif.py"
-      - "assets/hero-architecture.png"
+      - ".github/source-assets/hero-architecture.png"
       - "assets/hero-architecture-640.webp"
       - "assets/hero-architecture-960.webp"
       - "assets/hero-architecture.webp"
