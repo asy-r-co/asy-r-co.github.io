@@ -5,7 +5,7 @@ import pillow_avif  # Registers AVIF support with Pillow.
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
-SOURCE = ASSETS / "hero-architecture.png"
+SOURCE = ROOT / ".github" / "source-assets" / "hero-architecture.png"
 WIDTHS = (640, 960, 1672)
 QUALITIES = (45, 50, 55, 60)
 
