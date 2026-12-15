@@ -25,7 +25,7 @@ try {
       try {
         const heroRequests = [];
         page.on("request", request => {
-          if (/hero-architecture[^/]*\\.(avif|webp)$/i.test(new URL(request.url()).pathname)) {
+          if (/hero-architecture[^/]*\.(avif|webp)$/i.test(new URL(request.url()).pathname)) {
             heroRequests.push(request.url());
           }
         });
