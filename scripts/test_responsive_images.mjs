@@ -23,6 +23,12 @@ try {
         deviceScaleFactor: 1,
       });
       try {
+        const heroRequests = [];
+        page.on("request", request => {
+          if (/hero-architecture[^/]*\\.(avif|webp)$/i.test(new URL(request.url()).pathname)) {
+            heroRequests.push(request.url());
+          }
+        });
         const response = await page.goto(base + pageInfo.route, { waitUntil: "networkidle" });
         if (!response || !response.ok()) {
           throw new Error(`Page returned HTTP ${response?.status() ?? "no response"}`);
@@ -99,6 +105,11 @@ try {
         }));
 
         const selected = new URL(result.currentSrc).pathname.split("/").pop();
+        const initialHeroRequests = [...heroRequests];
+        if (initialHeroRequests.length !== 1 || !initialHeroRequests[0].toLowerCase().endsWith(".avif")) {
+          throw new Error(`Expected exactly one initial AVIF hero request (no duplicate preload/picture download), got ${JSON.stringify(initialHeroRequests)}`);
+        }
+        console.log(`PASS ${pageInfo.language} ${viewport.label} single hero network request: ${new URL(initialHeroRequests[0]).pathname.split("/").pop()}`);
         if (selected !== viewport.expected) {
           throw new Error(`Expected ${viewport.expected}, browser selected ${selected}`);
         }
