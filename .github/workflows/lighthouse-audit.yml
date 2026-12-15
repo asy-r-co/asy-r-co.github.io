@@ -10,6 +10,10 @@ on:
       - "style.css"
       - "script.js"
       - "assets/**"
+      - "favicon*.png"
+      - "favicon.ico"
+      - "site.webmanifest"
+      - "scripts/**"
       - "scripts/summarize_lighthouse.mjs"
       - ".github/workflows/lighthouse-audit.yml"
   workflow_dispatch:
